@@ -54,6 +54,13 @@ function connect(host, port) {
           return;
         }
         const len = buffered.readInt32LE(1);
+        if (len < 4) {
+          // A valid frame's payload always carries at least the uint32 header; a smaller
+          // (or negative) length is a framing error. Surface it instead of letting the
+          // later readUInt32() throw uncaught inside this 'data' handler.
+          failAll(new Error(`framing error: payload length ${len} is too small (need >= 4)`));
+          return;
+        }
         const total = 5 + len;
         if (buffered.length < total) {
           break;

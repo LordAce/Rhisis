@@ -83,6 +83,28 @@ test('recv rejects with a timeout when the server sends nothing', async () => {
   }
 });
 
+test('recv rejects (no uncaught throw) on a frame whose payload is too small for a header', async () => {
+  // 0x5E marker + int32 length=2 + 2 payload bytes: payload < 4, so the uint32 header
+  // cannot be read. Must reject recv() rather than throw uncaught in the 'data' handler.
+  const malformed = Buffer.alloc(7);
+  malformed[0] = 0x5e;
+  malformed.writeInt32LE(2, 1);
+  malformed[5] = 0xaa;
+  malformed[6] = 0xbb;
+
+  const server = await startRawServer((socket) => {
+    socket.write(malformed);
+  });
+
+  const client = await connect('127.0.0.1', server.port);
+  try {
+    await assert.rejects(() => client.recv(500), /too small|framing/i);
+  } finally {
+    client.close();
+    await server.close();
+  }
+});
+
 test('send + buildInbound: server frames and receives the expected body bytes', async () => {
   const receivedBodies = [];
 
