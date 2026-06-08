@@ -5,6 +5,7 @@
   "description": "Headless FlyFF protocol test harness shared by server package tests",
   "main": "index.js",
   "dependencies": {
+    "@rhisis/net": "*",
     "@rhisis/protocol": "*"
   },
   "scripts": {
