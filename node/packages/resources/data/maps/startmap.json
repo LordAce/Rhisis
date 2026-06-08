@@ -1,0 +1,5 @@
+{
+  "regions": [],
+  "revivalPoint": { "x": 100, "y": 0, "z": 100 },
+  "bounds": { "minX": 0, "minZ": 0, "maxX": 1000, "maxZ": 1000 }
+}
