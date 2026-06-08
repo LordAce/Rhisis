@@ -1,0 +1,13 @@
+// Generated in Wave 1 (database) via `prisma db pull` against the test MySQL
+// (node/test/docker-compose.yml). This placeholder only declares the datasource and generator
+// so the file exists in the scaffold; the `users` / `characters` models are introspected in
+// Wave 1 from the live Rhisis schema (see node/test/seed.sql for the column shape).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}

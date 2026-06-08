@@ -1,0 +1,21 @@
+# Test MySQL for integration/e2e tests (waves >= database).
+# Brought up by workers before `npm test` on DB-touching packages.
+#   docker compose -f test/docker-compose.yml up -d
+services:
+  mysql-test:
+    image: mysql:8
+    container_name: rhisis-node-mysql-test
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: rhisis_test
+      MYSQL_USER: rhisis
+      MYSQL_PASSWORD: rhisis
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./seed.sql:/docker-entrypoint-initdb.d/seed.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-prroot"]
+      interval: 3s
+      timeout: 2s
+      retries: 20

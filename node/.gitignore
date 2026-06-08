@@ -1,0 +1,13 @@
+# The repo-root .NET .gitignore has `**/packages/*` (NuGet) which also catches our JS
+# workspace packages. Re-include them (directories first, then contents).
+!packages/
+!packages/*/
+!packages/**
+
+node_modules/
+*.log
+.env
+coverage/
+# Prisma generated client
+packages/database/prisma/generated/
+packages/database/node_modules/.prisma/

@@ -1,0 +1,13 @@
+{
+  "name": "@rhisis/test-client",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Headless FlyFF protocol test harness shared by server package tests",
+  "main": "index.js",
+  "dependencies": {
+    "@rhisis/protocol": "*"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "@rhisis/world-server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "World server: entities, visibility, mobility, chat, join/spawn",
+  "main": "index.js",
+  "dependencies": {
+    "@rhisis/net": "*",
+    "@rhisis/protocol": "*",
+    "@rhisis/core": "*",
+    "@rhisis/database": "*",
+    "@rhisis/resources": "*"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

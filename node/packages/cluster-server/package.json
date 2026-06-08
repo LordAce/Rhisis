@@ -1,0 +1,16 @@
+{
+  "name": "@rhisis/cluster-server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Cluster server: character list/create, pre-join",
+  "main": "index.js",
+  "dependencies": {
+    "@rhisis/net": "*",
+    "@rhisis/protocol": "*",
+    "@rhisis/core": "*",
+    "@rhisis/database": "*"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

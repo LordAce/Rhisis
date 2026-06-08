@@ -1,0 +1,17 @@
+{
+  "name": "rhisis-node",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Node.js port of the Rhisis FlyFF server emulator (MVP vertical slice)",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "e2e": "node --test test/e2e"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

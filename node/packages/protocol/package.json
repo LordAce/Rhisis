@@ -1,0 +1,13 @@
+{
+  "name": "@rhisis/protocol",
+  "version": "0.0.0",
+  "private": true,
+  "description": "FlyFF packet protocol: FFPacket, processor, enums, handler registry",
+  "main": "index.js",
+  "dependencies": {
+    "@rhisis/net": "*"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

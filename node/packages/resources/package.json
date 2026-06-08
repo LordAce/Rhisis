@@ -1,0 +1,13 @@
+{
+  "name": "@rhisis/resources",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Game-data loaders (defines, maps) — minimal subset for the MVP slice",
+  "main": "index.js",
+  "dependencies": {
+    "@rhisis/core": "*"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}
