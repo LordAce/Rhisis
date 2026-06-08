@@ -25,10 +25,10 @@ class NetServerClient {
    * Serialize and send a packet to the client.
    * @param {{ buffer: Buffer }} packet object exposing a `.buffer` Buffer (e.g. FFPacket)
    */
-  send(packet) { throw notImplemented('send', packet); }
+  send(packet) { this._socket.write(packet.buffer); }
 
   /** Close the underlying socket. */
-  disconnect() { throw notImplemented('disconnect'); }
+  disconnect() { this._socket.destroy(); }
 
   /**
    * Handle one fully-framed incoming packet. Overridden by server-specific subclasses.
