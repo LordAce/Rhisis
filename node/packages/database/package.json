@@ -13,6 +13,6 @@
     "postinstall": "prisma generate --schema=prisma/schema.prisma",
     "db:pull": "prisma db pull --schema=prisma/schema.prisma",
     "db:generate": "prisma generate --schema=prisma/schema.prisma",
-    "test": "node --env-file=../../.env --test"
+    "test": "node --env-file-if-exists=../../.env --test"
   }
 }
