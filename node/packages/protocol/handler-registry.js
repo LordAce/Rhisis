@@ -20,7 +20,6 @@ class HandlerRegistry {
   constructor() {
     /** @type {Map<number, { Deserializer: Function, handler: Function }>} */
     this._handlers = new Map();
-    void this._handlers;
   }
 
   /**
@@ -29,7 +28,10 @@ class HandlerRegistry {
    * @param {(client: any, packet: any) => void} handlerFn
    */
   register(packetType, deserializerClass, handlerFn) {
-    throw notImplemented('register', packetType, deserializerClass, handlerFn);
+    this._handlers.set(packetType >>> 0, {
+      Deserializer: deserializerClass,
+      handler: handlerFn,
+    });
   }
 
   /**
@@ -39,12 +41,19 @@ class HandlerRegistry {
    * @param {import('@rhisis/net').PacketStream} packetStream
    */
   invoke(packetType, client, packetStream) {
-    throw notImplemented('invoke', packetType, client, packetStream);
-  }
-}
+    const entry = this._handlers.get(packetType >>> 0);
+    if (entry === undefined) {
+      throw new UnknownPacketError(packetType);
+    }
 
-function notImplemented(name) {
-  return new Error(`not implemented: HandlerRegistry#${name} — implement in Wave 2 (protocol)`);
+    let pkt = null;
+    if (typeof entry.Deserializer === 'function') {
+      pkt = new entry.Deserializer();
+      pkt.deserialize(packetStream);
+    }
+
+    entry.handler(client, pkt);
+  }
 }
 
 module.exports = { HandlerRegistry, UnknownPacketError };

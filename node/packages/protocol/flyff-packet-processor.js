@@ -21,21 +21,20 @@ class FlyffPacketProcessor {
    * @param {Buffer} buffer
    * @returns {number} payload length, or 0 if the magic byte is missing
    */
-  getMessageLength(buffer) { throw notImplemented('getMessageLength', buffer); }
+  getMessageLength(buffer) {
+    if (buffer[0] === FF_HEADER) {
+      return buffer.readInt32LE(5);
+    }
+    return 0;
+  }
 
   /**
    * @param {Buffer} buffer
    * @returns {FFPacket} a read-mode packet
    */
-  createPacket(buffer) { throw notImplemented('createPacket', buffer); }
+  createPacket(buffer) {
+    return new FFPacket(buffer);
+  }
 }
-
-function notImplemented(name) {
-  return new Error(`not implemented: FlyffPacketProcessor#${name} — implement in Wave 2 (protocol)`);
-}
-
-// Referenced so the FFPacket/FF_HEADER imports are part of the frozen surface for implementers.
-void FFPacket;
-void FF_HEADER;
 
 module.exports = { FlyffPacketProcessor };

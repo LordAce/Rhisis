@@ -24,16 +24,40 @@ class FFPacket extends PacketStream {
    */
   constructor(header = null) {
     super(Buffer.isBuffer(header) ? header : null);
-    this._header = header;
-    void this._header;
-    throw new Error('not implemented: FFPacket constructor — implement in Wave 2 (protocol)');
+    this._mergedPacketCount = 0;
+
+    if (Buffer.isBuffer(header)) {
+      // Read mode: wrap the buffer as-is, write nothing.
+      return;
+    }
+
+    // Write mode: emit the marker and a length placeholder (back-patched in `get buffer`).
+    this.writeUInt8(FF_HEADER);
+    this.writeInt32(0);
+
+    if (header !== null) {
+      this.writeHeader(header);
+    }
   }
 
   /** Write the 32-bit packet header. @param {number} header */
-  writeHeader(header) { throw notImplemented('writeHeader', header); }
+  writeHeader(header) {
+    this.writeUInt32(header >>> 0);
+  }
 
   /** @returns {Buffer} buffer with the length field back-patched */
-  get buffer() { throw notImplemented('get buffer'); }
+  get buffer() {
+    // Read mode wraps an existing buffer and is not writable: return its bytes as-is.
+    if (this._readonly) {
+      return super.buffer;
+    }
+    // Back-patch the int32 length at offset 1 = (length - 5) without disturbing the cursor.
+    const savedPosition = this.position;
+    this.position = 1;
+    this.writeInt32(this.length - 5);
+    this.position = savedPosition;
+    return super.buffer;
+  }
 
   /**
    * Begin a new merged world snapshot block.
@@ -42,12 +66,24 @@ class FFPacket extends PacketStream {
    * @param {number} [mainCommand]
    */
   startNewMergedPacket(moverId, command, mainCommand = 0xffffff00) {
-    throw notImplemented('startNewMergedPacket', moverId, command, mainCommand);
-  }
-}
+    const packet = command >>> 0;
 
-function notImplemented(name) {
-  return new Error(`not implemented: FFPacket#${name} — implement in Wave 2 (protocol)`);
+    if (this._mergedPacketCount === 0) {
+      this.writeUInt32(mainCommand >>> 0);
+      this.writeInt32(0);
+      this._mergedPacketCount += 1;
+      this.writeInt16(this._mergedPacketCount);
+    } else {
+      const saved = this.position;
+      this.position = 13;
+      this._mergedPacketCount += 1;
+      this.writeInt16(this._mergedPacketCount);
+      this.position = saved;
+    }
+
+    this.writeUInt32(moverId >>> 0);
+    this.writeInt16(packet & 0xffff);
+  }
 }
 
 module.exports = { FFPacket, FF_HEADER, NULL_ID };
