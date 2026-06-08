@@ -16,7 +16,13 @@ const path = require('node:path');
  * @returns {{ id: any, regions: object[], revivalPoint: {x:number,y:number,z:number}, bounds: object }}
  */
 function loadMap(id) {
-  const mapPath = path.join(__dirname, 'data', 'maps', `${id}.json`);
+  // Guard against path traversal: map ids are simple tokens, never path fragments.
+  const safeId = String(id);
+  if (!/^[A-Za-z0-9_-]+$/.test(safeId)) {
+    throw new Error(`invalid map id: '${id}'`);
+  }
+
+  const mapPath = path.join(__dirname, 'data', 'maps', `${safeId}.json`);
 
   if (!fs.existsSync(mapPath)) {
     throw new Error(`map not found: '${id}' (expected file ${mapPath})`);

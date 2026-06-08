@@ -38,6 +38,9 @@ class PacketStream {
    * @param {number} extra number of bytes about to be written
    */
   _ensureCapacity(extra) {
+    if (this._readonly) {
+      throw new Error('cannot write to a read-mode PacketStream');
+    }
     const required = this._position + extra;
     if (required <= this._buffer.length) {
       return;
@@ -175,9 +178,13 @@ class PacketStream {
     return v;
   }
 
-  /** @returns {Buffer} a buffer of exactly the written/valid length */
+  /**
+   * @returns {Buffer} a COPY of exactly the written/valid bytes. Returning a copy (not a view
+   * into the growable internal buffer) avoids outbound corruption if the stream is reused
+   * after the bytes are handed to socket.write().
+   */
   get buffer() {
-    return this._buffer.subarray(0, this._length);
+    return Buffer.from(this._buffer.subarray(0, this._length));
   }
 
   /** @returns {number} current read/write cursor */

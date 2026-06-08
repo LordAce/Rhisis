@@ -17,10 +17,14 @@ const DEFINE_PATTERN = /^\s*#\s*define\s+([A-Za-z_]\w*)\s+(\S+)/;
  * @returns {number|null}
  */
 function parseDefineValue(token) {
-  const value = /^0[xX][0-9a-fA-F]+$/.test(token)
-    ? Number(token)
-    : parseInt(token, 10);
-  return Number.isNaN(value) ? null : value;
+  if (/^0[xX][0-9a-fA-F]+$/.test(token)) {
+    return Number(token);
+  }
+  // Strict decimal with optional sign and optional C long suffix (L/l, as in the
+  // C# reference). Tokens with any other trailing characters are rejected (null)
+  // instead of being silently partial-parsed by parseInt.
+  const match = /^([+-]?\d+)[Ll]?$/.exec(token);
+  return match === null ? null : parseInt(match[1], 10);
 }
 
 /**

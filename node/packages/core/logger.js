@@ -26,12 +26,15 @@ function createLogger(name) {
   function makeMethod(level) {
     const levelIndex = LEVELS.indexOf(level);
     const label = `[${level.toUpperCase()}]`;
-    const sink = level === 'warn' || level === 'error' ? console.error : console.log;
+    const useError = level === 'warn' || level === 'error';
 
     return (...args) => {
       if (levelIndex < thresholdIndex) {
         return;
       }
+      // Resolve the console method per call so a console redirect/capture installed
+      // after the logger was created is still honored.
+      const sink = useError ? console.error : console.log;
       sink(label, `${name}:`, ...args);
     };
   }

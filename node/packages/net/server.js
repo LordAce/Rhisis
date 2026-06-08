@@ -45,7 +45,17 @@ class NetServer extends EventEmitter {
    * @param {import('node:net').Socket} socket
    */
   _onConnection(socket) {
-    const client = this._clientFactory(socket);
+    let client;
+    try {
+      client = this._clientFactory(socket);
+    } catch (err) {
+      // A throwing factory must not leak the socket.
+      if (this._logger && typeof this._logger.error === 'function') {
+        this._logger.error('clientFactory threw; dropping socket:', err);
+      }
+      socket.destroy();
+      return;
+    }
     this._sockets.add(socket);
 
     // Per-socket accumulation buffer; framing operates on this rolling buffer.
@@ -101,6 +111,8 @@ class NetServer extends EventEmitter {
 
       const onError = (err) => {
         server.removeListener('listening', onListening);
+        // Drop the reference to the server that never started listening.
+        this._server = null;
         reject(err);
       };
       const onListening = () => {
