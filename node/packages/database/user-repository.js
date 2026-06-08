@@ -17,23 +17,26 @@ class UserRepository {
    * @returns {Promise<object|null>} the user row, or null
    */
   findByUsername(username) {
-    void this._prisma;
-    throw notImplemented('findByUsername', username);
+    return this._prisma.users.findFirst({
+      where: { Username: username, IsDeleted: false },
+    });
   }
 
   /**
-   * Validate a login. Hash algorithm must match Rhisis (confirmed in plan task 3.1).
+   * Validate a login. The repository is hash-agnostic: it compares the stored
+   * `Password` column to the supplied `passwordHash`. Hashing is the login
+   * server's responsibility (plan task 3.1).
    * @param {string} username
    * @param {string} passwordHash
    * @returns {Promise<object|null>} the user row on success, null on failure
    */
-  validateCredentials(username, passwordHash) {
-    throw notImplemented('validateCredentials', username, passwordHash);
+  async validateCredentials(username, passwordHash) {
+    const user = await this.findByUsername(username);
+    if (user === null || user.Password !== passwordHash) {
+      return null;
+    }
+    return user;
   }
-}
-
-function notImplemented(name) {
-  return new Error(`not implemented: UserRepository#${name} — implement in Wave 1 (database)`);
 }
 
 module.exports = { UserRepository };

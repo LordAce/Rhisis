@@ -16,17 +16,21 @@ class CharacterRepository {
    * @returns {Promise<object[]>} characters owned by the account (non-deleted)
    */
   listByUserId(userId) {
-    void this._prisma;
-    throw notImplemented('listByUserId', userId);
+    return this._prisma.characters.findMany({
+      where: { UserId: userId, IsDeleted: false },
+    });
   }
 
   /**
    * @param {number} userId
-   * @param {object} dto character creation fields (name, gender, slot, job, appearance, ...)
+   * @param {object} dto character creation fields (Name, Slot, MapId, PosX, PosY, PosZ, ...).
+   *   Columns omitted from the dto fall back to their DB defaults.
    * @returns {Promise<object>} the created character row
    */
   create(userId, dto) {
-    throw notImplemented('create', userId, dto);
+    return this._prisma.characters.create({
+      data: { ...dto, UserId: userId },
+    });
   }
 
   /**
@@ -34,12 +38,8 @@ class CharacterRepository {
    * @returns {Promise<object|null>} the character row, or null
    */
   findById(id) {
-    throw notImplemented('findById', id);
+    return this._prisma.characters.findUnique({ where: { Id: id } });
   }
-}
-
-function notImplemented(name) {
-  return new Error(`not implemented: CharacterRepository#${name} — implement in Wave 1 (database)`);
 }
 
 module.exports = { CharacterRepository };

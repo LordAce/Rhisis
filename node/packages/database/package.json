@@ -5,9 +5,14 @@
   "description": "Prisma client (introspected MySQL) + repositories",
   "main": "index.js",
   "dependencies": {
-    "@rhisis/core": "*"
+    "@prisma/client": "^6.19.3",
+    "@rhisis/core": "*",
+    "prisma": "^6.19.3"
   },
   "scripts": {
-    "test": "node --test"
+    "postinstall": "prisma generate --schema=prisma/schema.prisma",
+    "db:pull": "prisma db pull --schema=prisma/schema.prisma",
+    "db:generate": "prisma generate --schema=prisma/schema.prisma",
+    "test": "node --env-file=../../.env --test"
   }
 }
