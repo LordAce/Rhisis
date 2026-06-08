@@ -8,8 +8,8 @@
     "packages/*"
   ],
   "scripts": {
-    "test": "node --test",
-    "e2e": "node --test test/e2e"
+    "test": "node --env-file-if-exists=.env --test",
+    "e2e": "node --env-file-if-exists=.env --test test/e2e"
   },
   "engines": {
     "node": ">=22"
