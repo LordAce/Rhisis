@@ -1,5 +1,7 @@
 'use strict';
 
+const awilix = require('awilix');
+
 /**
  * Create the dependency-injection container.
  *
@@ -12,7 +14,7 @@
  * @returns {object} an awilix container (register/resolve/...)
  */
 function createContainer() {
-  throw new Error('not implemented: createContainer — implement in Wave 1 (core) using awilix');
+  return awilix.createContainer({ injectionMode: awilix.InjectionMode.PROXY });
 }
 
 module.exports = { createContainer };
